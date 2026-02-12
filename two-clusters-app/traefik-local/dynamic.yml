@@ -1,0 +1,68 @@
+http:
+  routers:
+    router-a:
+      rule: "PathPrefix(`/a`)"
+      entryPoints: ["web"]
+      service: mirror-a-to-b
+      middlewares: ["strip-a"]
+
+    router-b:
+      rule: "PathPrefix(`/b`)"
+      entryPoints: ["web"]
+      service: svc-b
+      middlewares: ["strip-b"]
+
+    router-todo:
+      rule: "PathPrefix(`/`)"
+      entryPoints: ["web"]
+      service: mirror-todo-a-to-b
+      # middlewares: ["strip-todo"]
+
+  middlewares:
+    strip-a:
+      stripPrefix:
+        prefixes: ["/a"]
+
+    strip-b:
+      stripPrefix:
+        prefixes: ["/b"]
+
+    strip-todo:
+      stripPrefix:
+        prefixes: ["/todo"]
+
+  services:
+    svc-a:
+      loadBalancer:
+        servers:
+          - url: "http://localhost:18080"
+
+    svc-b:
+      loadBalancer:
+        servers:
+          - url: "http://localhost:28080"
+
+    mirror-a-to-b:
+      mirroring:
+        service: svc-a
+
+        mirrors:
+          - name: svc-b
+            percent: 100
+
+    todo-a:
+      loadBalancer:
+        servers:
+          - url: "http://localhost:18080"
+
+    todo-b:
+      loadBalancer:
+        servers:
+          - url: "http://localhost:28080"
+
+    mirror-todo-a-to-b:
+      mirroring:
+        service: todo-a
+        mirrors:
+          - name: todo-b
+            percent: 100

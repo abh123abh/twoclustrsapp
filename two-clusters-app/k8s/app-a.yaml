@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: two-clusters-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: two-clusters-app
+  template:
+    metadata:
+      labels:
+        app: two-clusters-app
+    spec:
+      containers:
+        - name: two-clusters-app
+          image: two-clusters-app:0.3
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: MYSQL_DSN
+              value: "appuser:apppass@tcp(mysql:3306)/hello?parseTime=true"
+            - name: CLUSTER_NAME
+              value: "cluster-a"
+            - name: APP_MODE
+              value: "writer"
+          readinessProbe:
+            httpGet: { path: /healthz, port: 8080 }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8080 }
+            initialDelaySeconds: 15
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: two-clusters-app
+spec:
+  selector:
+    app: two-clusters-app
+  ports:
+    - port: 80
+      targetPort: 8080

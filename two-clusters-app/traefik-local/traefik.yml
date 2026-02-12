@@ -1,0 +1,10 @@
+entryPoints:
+  web:
+    address: ":38080"
+
+providers:
+  file:
+    filename: /etc/traefik/dynamic.yml
+
+api:
+  insecure: true
